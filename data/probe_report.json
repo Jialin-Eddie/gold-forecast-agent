@@ -1,0 +1,200 @@
+[
+  {
+    "name": "FRED/DFII10 10Y TIPS实际利率",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10",
+    "ok": false,
+    "http_status": "000",
+    "bytes": 0,
+    "error": "curl: (28) Operation timed out after 20011 milliseconds with 0 bytes received\n"
+  },
+  {
+    "name": "FRED/DTWEXBGS 名义广义美元指数",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS",
+    "ok": false,
+    "http_status": "000",
+    "bytes": 0,
+    "error": "curl: (28) Operation timed out after 20009 milliseconds with 0 bytes received\n"
+  },
+  {
+    "name": "FRED/VIXCLS 标普VIX",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS",
+    "ok": false,
+    "http_status": "000",
+    "bytes": 0,
+    "error": "curl: (28) Operation timed out after 20013 milliseconds with 0 bytes received\n"
+  },
+  {
+    "name": "FRED/T5YIFR 5y5y通胀预期",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=T5YIFR",
+    "ok": false,
+    "http_status": "000",
+    "bytes": 0,
+    "error": "curl: (28) Operation timed out after 20010 milliseconds with 0 bytes received\n"
+  },
+  {
+    "name": "FRED/DGS10 名义10Y",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+    "ok": false,
+    "http_status": "000",
+    "bytes": 0,
+    "error": "curl: (28) Operation timed out after 20014 milliseconds with 0 bytes received\n"
+  },
+  {
+    "name": "FRED/WALCL 联储资产负债表",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WALCL",
+    "ok": false,
+    "http_status": "000",
+    "bytes": 0,
+    "error": "curl: (28) Operation timed out after 20003 milliseconds with 0 bytes received\n"
+  },
+  {
+    "name": "财政部/日度收益率曲线2026",
+    "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+    "ok": false,
+    "http_status": "000",
+    "bytes": 0,
+    "error": "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed\n"
+  },
+  {
+    "name": "CFTC/COT disaggregated全品种",
+    "url": "https://www.cftc.gov/dea/newcot/f_disagg.txt",
+    "ok": false,
+    "http_status": "000",
+    "bytes": 0,
+    "error": "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed\n"
+  },
+  {
+    "name": "CFTC/COT legacy期货",
+    "url": "https://www.cftc.gov/dea/newcot/deafut.txt",
+    "ok": false,
+    "http_status": "000",
+    "bytes": 0,
+    "error": "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed\n"
+  },
+  {
+    "name": "LBMA官网价格页",
+    "url": "https://www.lbma.org.uk/prices-and-data/precious-metal-prices",
+    "ok": true,
+    "http_status": 200,
+    "bytes": 279547,
+    "head": "\n\n\t\t\t\t\t\t\n\t\t\t\n\t\t\n\t\t\t\t\t\t\t\t\t\t\n\t\t\n\t\t\t\t\t\n\t<!DOCTYPE html>\n\t<html lang=\"en-GB\">\n\t\t<head>\n\t\t\t<!--production-->\n\t\t\t\n\n\n          \n            \n  \n                                                                                              \n          \n      \n  \n      \n                            \n      \n\n\n  "
+  },
+  {
+    "name": "Stooq/XAUUSD日线",
+    "url": "https://stooq.com/q/d/l/?s=xauusd&i=d",
+    "ok": true,
+    "http_status": 200,
+    "bytes": 796,
+    "sample_saved": "data\\raw\\stooq_xauusd.csv",
+    "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex,nofollow\"></head><body><noscript>This site requires JavaScript to verify your browser. Please enable JavaScript and reload.</noscript><script nonce=\"mInXvEJlW13X2JqzuXMjmA\">\n(async()=>{const c=\"AAAAAGsJTH4BfCMfU-D9"
+  },
+  {
+    "name": "NasdaqDataLink/LBMA-GOLD",
+    "url": "https://data.nasdaq.com/api/v3/datasets/LBMA/GOLD.csv",
+    "ok": false,
+    "error": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "WGC Goldhub ETF流页面",
+    "url": "https://www.gold.org/goldhub/data/gold-etfs-holdings-and-flows",
+    "ok": true,
+    "http_status": 200,
+    "bytes": 66190,
+    "head": "<!DOCTYPE html>\n<html lang=\"en\" dir=\"ltr\" prefix=\"content: http://purl.org/rss/1.0/modules/content/  dc: http://purl.org/dc/terms/  foaf: http://xmlns.com/foaf/0.1/  og: http://ogp.me/ns#  rdfs: http://www.w3.org/2000/01/rdf-schema#  schema: http://schema.org/  sioc: http://rdfs.org/sioc/ns#  sioct:"
+  },
+  {
+    "name": "SPDR/GLD历史持仓CSV",
+    "url": "https://www.spdrgoldshares.com/assets/dynamic/GLD/GLD_US_archive_EN.csv",
+    "ok": true,
+    "http_status": 200,
+    "bytes": 697562,
+    "sample_saved": "data\\raw\\spdr_gld_archive.csv",
+    "head": "%PDF-1.5 \n%���� \n2 0 obj \n<< \n/Type /XObject \n/Subtype /Image \n/Width 1489 \n/Height 680 \n/ColorSpace /DeviceGray \n/BitsPerComponent 8 \n/Interpolate false \n/Filter /FlateDecode \n/Length 15691 \n>> \nstream \nx���w@��\u0003��\u000e�=\u0005ٸ\u0011\u0004��=�����ʲ�޳��,We�(+�^�JM�\u001cT��{oe(�\u0010\u0004d��CQ����|����\u001e�{��s�}��|�/�\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+  },
+  {
+    "name": "IMF/IFS SDMX(美国黄金储备)",
+    "url": "https://www.imf.org/external/datamapper/api/v1/GXWDG_USD@GOLD",
+    "ok": false,
+    "error": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "GPR日度指数xls",
+    "url": "https://www.matteoiacoviello.com/gpr_files/data_gpr_daily.xls",
+    "ok": false,
+    "http_status": "404",
+    "bytes": 9379,
+    "error": "HTTP 404, 9379 bytes"
+  },
+  {
+    "name": "BIS/EER API",
+    "url": "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/D.N.B.US?startPeriod=2026-10&format=csv",
+    "ok": true,
+    "http_status": 200,
+    "bytes": 4809,
+    "head": "FREQ,EER_TYPE,EER_BASKET,REF_AREA,UNIT_MEASURE,TIME_FORMAT,COLLECTION,TITLE_TS,TIME_PERIOD,OBS_VALUE,OBS_STATUS,OBS_CONF,OBS_PRE_BREAK\nD,N,B,US,882,,A,United States - Nominal - Broad (64 economies),2026-10-01,103.6,A,F,\nD,N,B,US,882,,A,United States - Nominal - Broad (64 economies),2026-10-02,103.82"
+  },
+  {
+    "name": "SHFE/日度行情20261126",
+    "url": "https://www.shfe.com.cn/data/dailydata/kx/kx20261126.dat",
+    "ok": false,
+    "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+    "name": "CME/GC结算价",
+    "url": "https://www.cmegroup.com/CmeWS/mvc/Settlements/Futures/Settle/437/FUT?tradeDate=11/25/2026&pageSize=500",
+    "ok": false,
+    "http_status": "403",
+    "bytes": 602,
+    "error": "HTTP 403, 602 bytes"
+  },
+  {
+    "name": "世行/PinkSheet月度xlsx",
+    "url": "https://thedocs.worldbank.org/en/doc/5d903e848db1d1b83e0ec8f744e55570-0350012021/related/CMO-Historical-Data-Monthly.xlsx",
+    "ok": true,
+    "http_status": "200",
+    "bytes": 765246,
+    "sample_saved": "data\\raw\\wb_pinksheet_monthly.xlsx",
+    "head": "PK\u0003\u0004\u0014\u0000\u0006\u0000\b\u0000\u0000\u0000!\u0000��7\u0003�\u0001\u0000\u0000�\b\u0000\u0000\u0013\u0000\b\u0002[Content_Types].xml �\u0004\u0002(�\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+  },
+  {
+    "name": "FRED/BAMLH0A0HYM2 高收益OAS",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+    "ok": false,
+    "http_status": "000",
+    "bytes": 0,
+    "error": "curl: (28) Operation timed out after 20007 milliseconds with 0 bytes received\n"
+  },
+  {
+    "name": "FRED/DTWEXEMEGS 新兴市场美元",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXEMEGS",
+    "ok": false,
+    "http_status": "000",
+    "bytes": 0,
+    "error": "curl: (28) Operation timed out after 20014 milliseconds with 0 bytes received\n"
+  },
+  {
+    "name": "GPR月度指数xls",
+    "url": "https://www.matteoiacoviello.com/gpr_files/data_gpr_export.xls",
+    "ok": true,
+    "http_status": "200",
+    "bytes": 2718208,
+    "sample_saved": "data\\raw\\gpr_monthly.xls",
+    "head": "��\u0011ࡱ\u001a�\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000>\u0000\u0003\u0000��\t\u0000\u0006\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000,\u0000\u0000\u0000�\u0014\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0010\u0000\u0000����\u0000\u0000\u0000\u0000����\u0000\u0000\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000�\u0014\u0000\u0000������������������������������������������������"
+  },
+  {
+    "name": "IMF/Datamapper黄金储备",
+    "url": "https://www.imf.org/external/datamapper/api/v1/GXWDG_USD@GOLD",
+    "ok": false,
+    "http_status": "403",
+    "bytes": 428,
+    "error": "HTTP 403, 428 bytes"
+  },
+  {
+    "name": "SHFE/日度行情新路径",
+    "url": "https://www.shfe.com.cn/data/tradedata/future/dailydata/kx/kx20261126.dat",
+    "ok": false,
+    "http_status": "404",
+    "bytes": 4832,
+    "error": "HTTP 404, 4832 bytes"
+  }
+]

@@ -105,6 +105,47 @@
 
 ---
 
+### 2.7 免费数据源实测结论（2026-11-27，已跑通验证）
+
+**重要发现：FRED 已下架伦敦金序列**（`GOLDAMGBD228NLBM`，2022-01 因 ICE 授权到期移除），"金价也从 FRED 免费拿"的经验已过时。
+
+**实测结果**（脚本 `scripts/probe_free_sources.py` + `probe_free_sources_retry.py`，样本在 `data/raw/`，报告在 `data/probe_report.json`）：
+
+| 状态 | 源 | 说明 |
+|---|---|---|
+| ✅ 实测拿到真实数据 | FRED fredgraph.csv（DFII10/DTWEXBGS/VIXCLS/T5YIFR/DGS10/WALCL/HY OAS 七个序列） | 免费、免 key；**反爬怪癖：不能带任何自定义 UA，否则连接被重置**（Python requests 默认 UA 会中招，须用空 UA 或 curl） |
+| ✅ 实测拿到真实数据 | BIS 有效汇率 API（stats.bis.org/api/v2） | 广义/狭义 EER，可直接交叉验证 DTWEXBGS |
+| ✅ 实测拿到真实数据 | GPR 地缘风险指数（matteoiacoviello.com 月度 xls） | 日度文件名 404，月度可用 |
+| ✅ 实测拿到真实数据 | 世界银行 Pink Sheet（月度大宗商品，含金/银，CC BY 4.0） | 金价月度交叉验证源 |
+| ⚠️ 页面可达、数据需免费注册 | LBMA 官网（日度定盘价）、WGC Goldhub（ETF 流/央行购金） | 注册后可下载 Excel；LBMA 数据"查看免费、再分发受限"，仅限内部入库 |
+| ❌ 直连被墙（本机网络） | CFTC COT 报告（SSL 持续重置）、财政部收益率曲线、IMF Datamapper | CFTC 是核心因子之一，**必须走 MCP（iFinD/Wind 均有 CFTC 持仓数据）或镜像** |
+| ❌ 反爬/端点失效 | Stooq（JS 挑战）、Nasdaq Data Link（403，免费 key 可解）、CME 结算 API（403）、SHFE 日度行情（两个路径均 404，端点已改版） | 金价日内/日线用 LBMA+注册下载或 MCP；沪金走 iFinD/Wind 更省事 |
+| ⚠️ 端点改版 | SPDR GLD 持仓旧 CSV 端点现返回 PDF | 新下载端点待人工确认；非 MVP 必需（ETF 流以 WGC 为准） |
+
+**交叉验证矩阵**（哪些数据有第二来源可比对，防单源污染）：
+
+| 数据 | 主源 | 交叉验证源 | 覆盖度 |
+|---|---|---|---|
+| 10Y 实际利率 | FRED DFII10 | 财政部实际收益率曲线（被墙）；FRED 家族内 DFII5/DFII30 一致性 | 中（单机构） |
+| 美元指数 | FRED DTWEXBGS | **BIS EER API**（独立机构，实测可用） | **强** |
+| 金价 | LBMA 日度（注册） | 世行 Pink Sheet 月度；GLD ETF 价格代理；iFinD MCP | 强 |
+| CFTC 持仓 | CFTC 官方（被墙） | iFinD/Wind MCP 镜像 | 中（依赖 MCP） |
+| ETF 流 | WGC Goldhub | SPDR 官方持仓（端点待修） | 中 |
+| 央行购金 | WGC 季度 | IMF IFS 月度（被墙）→ iFinD/Wind 补 | 中 |
+| 通胀预期 | FRED T5YIFR | 盈亏平衡通胀 = DGS10 − DFII10（本地计算） | 强（双口径） |
+| 地缘风险 | GPR 指数 | 无独立第二源（事件流替代，第二周加） | 弱 |
+
+**缺口数据（有价值、免费源拿不到，MCP 补位）**：
+1. **COMEX 黄金期权 IV / skew**——短期预测最有信息量的期权信号，无免费源 → iFinD/Wind MCP；
+2. **CFTC 持仓**（被墙）→ iFinD/Wind MCP；
+3. **沪金行情与伦敦-沪金价差**（含人民币汇率预期）→ iFinD/Wind（SHFE 官网端点已改版，逆向成本高）；
+4. **CME 成交量/持仓量、COMEX 注册库存** → iFinD/Wind；
+5. **央行黄金储备月度**（IMF 被墙）→ iFinD/Wind。
+
+**结论：MVP 五因子可 100% 免费源覆盖**（TIPS、DXY、CFTC→镜像、ETF 流、相关性均本地计算）；MCP 插件定位从"数据源主力"调整为"**交叉验证 + 缺口补位 + 便捷层**"，其中 iFinD 优先（CFTC/沪金/期权 IV 一次补齐）。
+
+---
+
 ## 3. Agent 框架细化（第三轮讨论）
 
 ### 3.1 DeepSeek SuperAgent 参考结论
