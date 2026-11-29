@@ -252,7 +252,7 @@ DeepSeek Harness 团队 2026-10-31 开源的 `dsh-superagent-prototype`（MIT，
 - [ ] 每日复盘 Agent 的复盘流程细则
 - [ ] 技术栈选型：Agent 运行时（自研 loop / Kimi Work Automation / dsh）、消息队列、调度
 - [ ] 数据源权限确认（iFinD/Wind MCP 配额）
-- [ ] 复盘归因标签体系的具体枚举
+- [x] 复盘归因标签体系的具体枚举（2026-11-28 定初版：判断错｜信息缺失｜regime突变｜黑天鹅｜权重错配｜尺度错配｜contrarian否决错误，见 9.6）
 
 ---
 
