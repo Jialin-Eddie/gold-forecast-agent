@@ -1,0 +1,17 @@
+{
+ "asof": {
+  "FRED": "2026-11-25",
+  "spot_gold": 3653.6,
+  "gold_time": "2026-11-30T13:40Z",
+  "silver": 43.41
+ },
+ "readings": {
+  "DFII10": 2.73,
+  "DGS10": 4.85,
+  "breakeven": 2.12,
+  "curve_10y2y": 0.24,
+  "DTWEXBGS": 123.6,
+  "VIX": 26.8,
+  "HY_OAS": 3.77
+ }
+}

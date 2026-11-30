@@ -1,3 +1,4 @@
 data/raw/
 *.log
 __pycache__/
+data/predictions.db
