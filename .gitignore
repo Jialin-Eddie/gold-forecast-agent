@@ -2,3 +2,10 @@ data/raw/
 *.log
 __pycache__/
 data/predictions.db
+data/predictions_v0.db
+
+# Python packaging / test artifacts
+*.egg-info/
+.pytest_cache/
+build/
+dist/

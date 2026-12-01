@@ -1,42 +1,134 @@
-# Gold Forecast Agent (黄金多尺度预测 Agent)
+# Gold Forecast Agent
 
-A multi-horizon gold price forecasting agent: tomorrow / 1-week / 1-month / 6-month / 1-year directions with **probability distributions + scenarios**, built around one core requirement — **reviewable, iterable reasoning chains**, not one-shot prompt engineering.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/tests-13%20passed-green.svg)](#development)
+[![Status](https://img.shields.io/badge/status-v0.0%20observe--mode-orange.svg)](#roadmap)
 
-> 设计文档为中文（见 `docs/`），代码与注释将逐步双语化。
-> Design docs are in Chinese (`docs/`); code and comments are being bilingualized.
+**Multi-horizon gold forecasting agent** — predicts gold at 1-week / 1-month / 6-month / 1-year horizons as **probability distributions + scenarios**, not point calls. Built around one non-negotiable: **reviewable, iterable reasoning chains** — every prediction is argued by debating specialists, archived with original cards, reconciled against outcomes, and fed back as weighted lessons. Not one-shot prompt engineering.
 
-## Architecture (v0 — skeleton verified by manual end-to-end runs)
+> ⚠️ Research project in observe mode. Nothing here is investment advice; no automation, no live trading. Predictions are logged to an immutable ledger and reviewed before any lesson enters memory (human confirmation gate).
+
+## Why this design
+
+Gold pricing in the 2020s broke its classic model. The correlation between real rates and gold — the single most reliable relationship in the market for 50 years — failed repeatedly after 2022 as central-bank buying rewrote the pricing mechanism. An agent that just feeds "real rates up → gold down" into an LLM is not just wrong; it is *systematically* wrong, in the same direction, forever. Every design decision below exists because of a specific, named failure mode.
+
+### The six agents and their trade-offs
+
+| Agent | Job | Core trade-off (what we rejected) |
+|---|---|---|
+| **Data Collector** | Pull, validate, store. Zero LLM. | **Refused** to let LLMs touch the data path. Collection errors can't be attributed to "judgment" — they silently poison everything downstream. Reliability over flexibility. |
+| **Macro-Rate Researcher** | The real-rate → gold transmission chain | **Mandatory decomposition** (Δreal rate = Δnominal − Δbreakeven). Rejected "throw factors at the LLM, let it call direction" — because nominal rates rising *while inflation expectations rise faster* is bullish for gold, and no-decomposition systematically misreads exactly the 2022-style regime shifts this system exists to catch. |
+| **Currency-Flows Researcher** | Who's buying, where's the money | **Horizon-mismatch hard rule**: slow variables (quarterly central-bank buying) may not solely support short-horizon views. Rejected the eternal-bull narrative ("central banks always buy") as a justification for tomorrow's move — the most expensive hidden laziness in gold research. |
+| **Risk-Sentiment Researcher** | Positioning & fear; leads the 1-week horizon | **Contrarian anchoring**: direction probabilities must be anchored to deterministic percentile rules (CFTC). When the anchor is missing, bare contrarian calls are *forbidden*. Rejected free-floating contrarianism — without an anchor, "always calling the reversal" is a mood, not an edge. |
+| **Router** | Chief synthesizer; sole external voice | **Anti-mushiness ban**: on disagreement, a 50/50 non-call is forbidden — must pick a side, give a probability, and record per-researcher adoption/rejection reasons. LLMs under disagreement pressure default to "neutral with caveats," which is unreviewable garbage. |
+| **Reviewer** | Auditor + coach; sole writer to reflection memory | **Three-level attribution** (researcher / router / system) instead of "was the prediction right." "All three researchers right but the synthesis wrong" and "one researcher misled the room" are different bugs with different fixes. Lessons without scene tags are refused entry. |
+
+Supporting decisions, each with an ADR in [`docs/decisions/`](docs/decisions/):
+
+- **ADR-01 · Hybrid architecture** — LLMs fuse and narrate; deterministic code computes every number. Rejected "LLM does everything" (recursive temporal tasks: pure-thinking LLMs score <10%, per FINDEEPFORECAST, EMNLP 2026).
+- **ADR-02 · Regime self-check** — the gold–real-rate rolling correlation is itself a factor. At −0.10 (2026-11-30), rate research must self-downweight and say so on the card.
+- **ADR-06 · Structured debate** — cards (≤3 arguments, invalidation triggers mandatory) are the only synthesis input; transcripts are audit material, never re-read into the reasoning chain. Points aren't summarized out of meetings; the card *is* the summary.
+- **ADR-07 · Immutable ledger + gated reflections** — predictions freeze at write; attribution proposals are confirmed by a human before entering the lesson memory that gets injected into future briefings.
+- **ADR-09 · Free sources first** — FRED (with its no-User-Agent quirk), BIS, World Bank Pink Sheet, GPR, CFTC mirrors, WGC; paid MCP plugins (iFinD/Wind) are cross-validation and gap-filling, not the backbone.
+
+## Architecture
 
 ```
-Data Collection Agent (zero-LLM, deterministic)
-  → Macro-Rate Researcher | Currency-Flows Researcher | Risk-Sentiment Researcher
-  → Structured viewpoint cards + rebuttal debate
-  → Router (chief synthesizer, dynamic weights, observe-mode gate)
-  → predictions DB (immutable, original cards archived)
-  ← Reviewer Agent (daily reconciliation / weekly attribution / monthly regime re-weigh)
+┌─────────────────────────────────────────────────────────────┐
+│  Data Collector (zero-LLM, deterministic)                    │
+│  FRED · GLD via iFinD MCP · CFTC mirrors · gold-api · WGC   │
+│       → factor_state (readings/z-score/percentile/asof)     │
+│       → factor_snapshots (immutable) + data-quality report  │
+└──────────────┬──────────────────────────────────────────────┘
+               │ briefing (cut per factor, quality-discounted)
+   ┌───────────┼───────────────┐
+   ▼           ▼               ▼
+Macro-Rate  Currency-Flows  Risk-Sentiment        ← cards + rebuttal
+   └───────────┴───────┬───────┴──────────────────┘
+                       ▼
+              Router (dynamic weights, regime-match
+              adjustment, divergence shrink v0)
+                       ▼
+        predictions (immutable, original cards archived)
+                       ▲
+              Reviewer — daily reconcile (deterministic),
+              weekly 3-level attribution, monthly regime
+              re-weigh · reflections (human-confirmed only)
 ```
 
-Key design decisions (see `docs/2026-11-27-gold-agent-brainstorm.md`):
+## Quickstart
 
-- **Hybrid LLM + deterministic**: LLMs fuse information and reason about scenarios; all numbers come from deterministic code. Backtests/factor math are tools the LLM can only parameterize.
-- **Regime-aware**: the gold–real-rate correlation itself is a regime detector. When it breaks (−0.10 as of 2026-11-30), price is flow-driven (central-bank buying), and the rate researcher must self-downweight.
-- **Debate protocol**: 3 researchers, structured cards (≤3 arguments, invalidation triggers mandatory), 1 rebuttal round, synthesis with anti-mushiness rules (no 50/50 cop-outs).
-- **Immutable prediction ledger**: every run stores original cards + rebuttals; three-level attribution (researcher / router / system) powers a reflection memory with human-confirmed writes.
-- **Data sourcing**: free authoritative sources first (FRED — note the no-User-Agent quirk, BIS, World Bank Pink Sheet, GPR, CFTC mirrors, WGC), Kimi/iFinD MCP plugins for cross-validation and gap-filling (GLD daily via iFinD works; COMEX `GC.CMX` and futures positioning are not covered by the plugin).
+```bash
+git clone https://github.com/Jialin-Eddie/gold-forecast-agent.git
+cd gold-forecast-agent
+pip install -e .            # exposes the `gold-agent` CLI
 
-## Repo layout
-
-```
-docs/      design docs & meeting notes (Chinese), tagged milestones v0.0 / agent-layer-v1.x
-scripts/   data-source probes (free sources verified 2026-11-27), DB init, factor state
-reports/   manual end-to-end runs RUN-001/002/003 (2026-11-30), incl. full reasoning chains
-data/      factor snapshots & predictions.db (gitignored; reproducible via scripts)
+gold-agent init-db          # immutable prediction ledger (SQLite)
+gold-agent fetch            # pulls FRED factors + spot gold, builds
+                            # factor_state, saves a dated snapshot
+gold-agent run              # full pipeline — requires LLM runtime
+                            # (not wired yet; raises with explanation)
 ```
 
-## Status
+`fetch` works today — every data channel in it was connectivity-verified on 2026-11-27/30 ([`docs/data-sources.md`](docs/data-sources.md), [`scripts/probe_free_sources.py`](scripts/probe_free_sources.py)). The synthesis math (`router.synthesize`) is implemented and unit-tested; the LLM-facing loops (`Researcher.produce_card`, `Router.run`) are contract-first placeholders that raise with pointers to the ADRs — the skeleton is honest about what is and isn't wired.
 
-v0.0 — design frozen for the agent layer; three manual runs completed with all data gaps closed (gold daily via iFinD GLD, CFTC via mirrors, gold IV via FRED GVZ). Not investment advice. Observe mode only: no automation, no live trading.
+## What a prediction looks like
+
+From RUN-2026-11-30-003 (full chain in [`reports/`](reports/)):
+
+| Horizon | Call | P25 / P50 / P75 | Regime | Invalidation triggers |
+|---|---|---|---|---|
+| 1 week | UP 53% | 3,560 / 3,680 / 3,860 | Rate-broken (corr −0.10) | GVZ >40 & close <3,450 → flip short · Dec-9 non-hawkish + USD <122 → target 3,750 |
+| 1 month | UP 56% | 3,580 / 3,780 / 4,010 | Rate-broken | Dec-9 dots imply consecutive hikes → neutral · USD >125 → P50 to 3,650 |
+
+Every run stores the three original viewpoint cards plus rebuttal summaries — the audit trail that makes "the router mis-weighted" distinguishable from "the researcher misjudged."
+
+## Project layout
+
+```
+src/gold_agent/
+├── agents/        # 4 researchers + router + reviewer (task templates final;
+│                  #  produce_card/run raise until LLM runtime lands)
+├── tools/         # factor_snapshot (z-score/percentile/rolling-corr/regime)
+├── data/          # fred.py (no-UA quirk) · gold_price.py (iFinD GLD.O + spot)
+│                  #  cot_mirror.py (CFTC via mirrors, availability-date tracked)
+├── memory/        # db.py — immutable predictions/factor_snapshots DDL
+├── schemas.py     # viewpoint card & merged prediction contracts (pydantic)
+├── config.py + config.yaml   # all weights/thresholds externalized (reviewable)
+└── cli.py         # gold-agent init-db / fetch / run
+tests/             # 13 unit tests: factor math, merge/shrink, contract gates
+docs/
+├── decisions/     # ADR-01..10 — background/options/decision/consequences
+├── data-sources.md# free-source verification results & quirks
+└── 2026-11-27-gold-agent-brainstorm.md   # original design session (ZH)
+reports/           # RUN-001/002/003 full reasoning chains (ZH)
+scripts/           # source probes + ledger init used in the manual runs
+```
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest          # 13 tests: pure-function, no network, no LLM
+```
+
+## Roadmap
+
+- [x] v0.0 — agent-layer design frozen; free data sources verified; three manual end-to-end runs; immutable ledger; synthesis math + tests
+- [ ] v0.1 — LLM runtime (Kimi k2 reasoning, DeepSeek-flash news batching), `Router.run` live, daily cron `fetch` + snapshot
+- [ ] v0.2 — news/event pipeline (DeepSeek batch scoring), `verify_number` tool
+- [ ] v0.3 — daily reconciliation automation + weekly attribution workflow UI (human confirm gate)
+- [ ] v1.0 — exit observe mode after calibration targets (direction accuracy + Brier score) hold for 4–6 weeks
+
+## References
+
+- TradingAgents — multi-agent trading framework (Xiao et al., arXiv:2412.20138)
+- FinMem — layered memory trading agent (arXiv:2311.13743); FinAgent (arXiv:2402.18485)
+- Stock-R1 — consistency-grounded RL for verifiable financial reasoning (arXiv:2605.21975)
+- FINDEEPFORECAST — Deep-Research-agent forecasting benchmark (EMNLP 2026)
+- DeepSeek SuperAgent prototype — Router+Worker architecture (deepseek-ai/dsh-superagent-prototype)
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+[MIT](LICENSE). Not investment advice.

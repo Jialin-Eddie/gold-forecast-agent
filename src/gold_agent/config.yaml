@@ -1,0 +1,51 @@
+# 黄金预测 Agent 配置 —— 所有阈值/权重/数据源的外置单真源（ADR-10）
+# 修改即留审计轨迹：git blame 即复盘材料。
+
+# Router 冷启动尺度权重（tag agent-layer-v1 封存；regime 匹配度修正在运行时进行）
+router_weights:
+  w1: {risk_sentiment: 0.5, macro_rate: 0.3, currency_flows: 0.2}
+  m1: {macro_rate: 0.4, currency_flows: 0.4, risk_sentiment: 0.2}
+
+# regime 判定阈值
+regime:
+  corr_strong: -0.6        # 利率-金价滚动60日相关 ≤ -0.6：利率主导
+  corr_broken: -0.2        # 相关性 ≥ -0.2（绝对值更小）：利率失效(央行购金定价)
+  cot_crowded_long: 90.0   # CFTC 3年分位 ≥ 90：多头拥挤 → 反向信号
+  cot_crowded_short: 10.0  # ≤ 10：空头拥挤 → 反向信号
+
+# 概率合并规则 v0（tag agent-layer-v1）：方向分裂时向 50% 收缩
+merge_shrink_factor: 0.85
+# 置信"低"的卡片权重折扣（数据缺口封顶机制）
+low_confidence_discount: 0.7
+
+# FRED 序列清单（fredgraph.csv 免 key；注意：不可带自定义 UA，见 ADR-09）
+fred_series:
+  real_rate_10y: DFII10
+  real_rate_5y: DFII5
+  real_rate_30y: DFII30
+  nominal_10y: DGS10
+  nominal_2y: DGS2
+  dollar_index: DTWEXBGS
+  vix: VIXCLS
+  hy_oas: BAMLH0A0HYM2
+  gold_iv_proxy: GVZCLS
+
+# 数据源（通道均于 2026-11 实测验证，见 docs/data-sources.md）
+data_sources:
+  spot_gold:
+    channel: gold-api.com   # 免 key 实时现货价
+    url: "https://api.gold-api.com/price/XAU"
+  gold_daily:
+    channel: ifind_mcp       # GLD.O 一年日线（iFinD 插件 ifind_get_price）
+    ticker: GLD.O
+    note: "COMEX GC.CMX 未获账号权限；GLD≈1/10oz 作代理，注意费率漂移"
+  cot:
+    channel: mirror          # cftc.gov 官网被墙；镜像为 CFTC 公有领域数据
+    mirrors:
+      - "https://metalcharts.org/cot/gold"
+      - "https://www.cotdata.net/cot/metals/legacy/gold"
+      - "https://aurumgamma.cloud/cot/"
+  etf_flows:
+    channel: wgc_goldhub     # 需免费注册，半自动（脚本检查+人工月度下载兜底）
+  central_bank:
+    channel: wgc_goldhub     # 季度；IMF IFS 被墙，iFinD/Wind 备选
