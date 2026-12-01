@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); versions are design-freeze milestones, not release cadence.
 
-## [v0.0] — 2026-12-01 · Design freeze + observe-mode skeleton
+## [v0.1] — 2026-12-01 · Design freeze + observe-mode skeleton
 
 First public snapshot. The system has been designed and hand-run three times (RUN-001/002/003, 2026-11-28 → 11-30); this commit freezes the design as reviewed code, tests, and ADRs. Nothing here trades or automates — **observe mode**.
 
@@ -42,5 +42,10 @@ First public snapshot. The system has been designed and hand-run three times (RU
 - **RUN-2026-11-28-002** — debate protocol v1 with mandatory invalidation triggers; adopted.
 - **RUN-2026-11-30-003** — first distribution-form forecast: 1-week P(up) 53% (P25/50/75 = 3560/3680/3860), 1-month P(up) 56% (3580/3780/4010); regime = **rate-channel broken** (60-day rolling corr gold↔real-rate −0.10 via GLD.O). Code reproduction of the merge gives 51.3% for the same cards — hand-arithmetic vs code drift is expected and documented; **the code is the reference** going forward.
 
-[Unreleased]: https://github.com/Jialin-Eddie/gold-forecast-agent/compare/v0.0...HEAD
+## [v0.0] — 2026-11-27 · Brainstorm + free-source probe
+
+Project inception. Agent roles, debate protocol, and memory architecture sketched in [`docs/2026-11-27-gold-agent-brainstorm.md`](docs/2026-11-27-gold-agent-brainstorm.md); free data-source connectivity audited live (`scripts/probe_free_sources.py`, `data/probe_report.json`). Gold chosen as the first instrument. Everything after this point grew from that sketch — see the v0.1 design freeze.
+
+[Unreleased]: https://github.com/Jialin-Eddie/gold-forecast-agent/compare/v0.1...HEAD
+[v0.1]: https://github.com/Jialin-Eddie/gold-forecast-agent/releases/tag/v0.1
 [v0.0]: https://github.com/Jialin-Eddie/gold-forecast-agent/releases/tag/v0.0
