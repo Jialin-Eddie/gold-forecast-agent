@@ -9,3 +9,6 @@ data/predictions_v0.db
 .pytest_cache/
 build/
 dist/
+
+# 本地生成的汇报材料（含生成脚本与质检产物），不进公开仓库
+docs/outreach/

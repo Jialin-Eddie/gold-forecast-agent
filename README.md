@@ -3,11 +3,37 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![Tests](https://img.shields.io/badge/tests-13%20passed-green.svg)](#development)
-[![Status](https://img.shields.io/badge/status-v0.0%20observe--mode-orange.svg)](#roadmap)
+[![Status](https://img.shields.io/badge/status-v0.1%20observe--mode-orange.svg)](#roadmap)
 
 **Multi-horizon gold forecasting agent** — predicts gold at 1-week / 1-month / 6-month / 1-year horizons as **probability distributions + scenarios**, not point calls. Built around one non-negotiable: **reviewable, iterable reasoning chains** — every prediction is argued by debating specialists, archived with original cards, reconciled against outcomes, and fed back as weighted lessons. Not one-shot prompt engineering.
 
 > ⚠️ Research project in observe mode. Nothing here is investment advice; no automation, no live trading. Predictions are logged to an immutable ledger and reviewed before any lesson enters memory (human confirmation gate).
+
+## 设计卡片 Design Card (中文速览)
+
+> 一页看懂系统：它是什么 → 为什么 → 怎么工作 → 关键取舍。详细论证见下方 ADR 索引。
+
+**它是什么**：对黄金 1 周 / 1 月 / 半年 / 1 年 四个周期输出**概率分布**（方向概率 + P25/P50/P75 情景带）的多智能体系统。不输出点位。
+
+**为什么**：黄金的定价规律在 2022 年后失效——实际利率与金价 50 年的稳定关系被打破。静态规则会在新环境下系统性同向出错。所以系统最想要的能力是：**发现自己的规律何时失效，并自我降权**。
+
+**怎么工作**（流水线 8 步）：
+
+1. **采集员**：纯代码抓数据，LLM 不许碰数据链路
+2. **因子快照**：z-score / 滚动分位 / 滚动相关 / regime 读数，落库留痕
+3. **三个研究员**（宏观利率｜货币流向｜风险情绪）：同一份简报，三个视角，各自出观点卡
+4. **Router**：确定性数学合并三张卡（加权 / 分歧收缩 / 折扣），输出一个概率分布
+5. **账本**：预测 + 原始观点卡写入即冻结，永远可回放"当时知道什么"
+6. **审计员**：对账 → 三级归因（研究员 / Router / 系统）→ 教训**人工确认后**才进记忆
+7. **记忆**：带场景标签（regime / 周期 / 分歧度）的 lesson 回流到下一次简报
+
+**三个最不像常规多 agent 系统的设计**：
+
+- **辩论不自由**：观点必须压成卡片（≤3 条论点 + 失效触发器必填），辩论记录只存档、不回读——卡片就是会议要点。
+- **不许和稀泥**：有分歧禁止 50/50 中性，Router 必须选边、给概率、写拒收理由。
+- **会自我怀疑**：利率框架失效时，利率研究员自动降权并在卡上声明，不靠别人纠正。
+
+**现状**：骨架可运行，13 测试通过，采集/因子/合成数学已跑通真实数据；LLM 研究员循环刻意未接入——契约先冻结，再接脑子（observe mode）。
 
 ## Why this design
 
