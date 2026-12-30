@@ -39,10 +39,11 @@ def cmd_fetch(args) -> None:
     except Exception as e:  # noqa: BLE001
         state["spot_gold"] = {"error": str(e)}
         print(f"[fetch] spot gold FAILED: {e}")
-    snap_id = f"SNAP-{dt.date.today().isoformat()}"
+    captured = dt.datetime.now(dt.timezone.utc).isoformat(timespec="microseconds")
+    snap_id = f"SNAP-{captured}"
     os.makedirs(os.path.dirname(args.db), exist_ok=True)
     db_mod.init_db(args.db)
-    db_mod.insert_snapshot(args.db, snap_id, dt.datetime.now().isoformat(), state)
+    db_mod.insert_snapshot(args.db, snap_id, captured, state)
     print(f"[fetch] factor_state ok={ok} fail={fail} -> snapshot {snap_id}")
     print(json.dumps(state, ensure_ascii=False, indent=1)[:2000])
 

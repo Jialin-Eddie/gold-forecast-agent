@@ -2,12 +2,13 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/tests-13%20passed-green.svg)](#development)
-[![Status](https://img.shields.io/badge/status-v0.1%20observe--mode-orange.svg)](#roadmap)
+**Observe mode · [Experiment handoff and reporting contract](docs/experiments/G26.md)**
 
-**Multi-horizon gold forecasting agent** — predicts gold at 1-week / 1-month / 6-month / 1-year horizons as **probability distributions + scenarios**, not point calls. Built around one non-negotiable: **reviewable, iterable reasoning chains** — every prediction is argued by debating specialists, archived with original cards, reconciled against outcomes, and fed back as weighted lessons. Not one-shot prompt engineering.
+The deterministic router supports weekly and monthly cards. Six-month and annual horizons are schema targets. Model-driven debate and scheduled reconciliation remain open. The offline suite checks probability semantics and write-once IDs. It measures software behavior only.
 
-> ⚠️ Research project in observe mode. Nothing here is investment advice; no automation, no live trading. Predictions are logged to an immutable ledger and reviewed before any lesson enters memory (human confirmation gate).
+```bash
+PYTHONPATH=src python tests/test_observe.py -v
+```
 
 ## 设计卡片 Design Card (中文速览)
 
@@ -33,7 +34,7 @@
 - **不许和稀泥**：有分歧禁止 50/50 中性，Router 必须选边、给概率、写拒收理由。
 - **会自我怀疑**：利率框架失效时，利率研究员自动降权并在卡上声明，不靠别人纠正。
 
-**现状**：骨架可运行，13 测试通过，采集/因子/合成数学已跑通真实数据；LLM 研究员循环刻意未接入——契约先冻结，再接脑子（observe mode）。
+**现状**：骨架可运行，采集/因子/合成数学已跑通真实数据；LLM 研究员循环刻意未接入——契约先冻结，再接脑子（observe mode）。
 
 ## Why this design
 
@@ -123,7 +124,7 @@ src/gold_agent/
 ├── schemas.py     # viewpoint card & merged prediction contracts (pydantic)
 ├── config.py + config.yaml   # all weights/thresholds externalized (reviewable)
 └── cli.py         # gold-agent init-db / fetch / run
-tests/             # 13 unit tests: factor math, merge/shrink, contract gates
+tests/             # offline tests: factor math, merge/shrink, contract gates
 docs/
 ├── decisions/     # ADR-01..10 — background/options/decision/consequences
 ├── data-sources.md# free-source verification results & quirks
@@ -136,7 +137,7 @@ scripts/           # source probes + ledger init used in the manual runs
 
 ```bash
 pip install -e ".[dev]"
-pytest          # 13 tests: pure-function, no network, no LLM
+pytest          # tests: pure-function, no network, no LLM
 ```
 
 ## Roadmap
