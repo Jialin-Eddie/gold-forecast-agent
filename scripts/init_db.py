@@ -114,7 +114,8 @@ CARDS = {
     }
 }
 
-FACTORS = json.load(open(os.path.join(BASE, "data", "factor_state_2026-11-30.json"), encoding="utf-8"))
+with open(os.path.join(BASE, "data", "factor_state_2026-11-30.json"), encoding="utf-8") as f:
+    FACTORS = json.load(f)
 
 PREDS = [
     ("RUN-2026-11-30-001-1W", "1w", 0.49, 0.51, 3520, 3650, 3820,
@@ -134,15 +135,15 @@ def main():
     conn = sqlite3.connect(DB)
     conn.executescript(DDL)
     conn.execute(
-        "INSERT OR REPLACE INTO factor_snapshots VALUES (?,?,?)",
+        "INSERT INTO factor_snapshots VALUES (?,?,?) ON CONFLICT(snapshot_id) DO NOTHING",
         ("SNAP-2026-11-30-001", "2026-11-30", json.dumps(FACTORS, ensure_ascii=False)))
     for pid, h, up, down, p25, p50, p75, dom, nar, inv, reg, conf in PREDS:
         conn.execute(
-            """INSERT OR REPLACE INTO predictions
+            """INSERT INTO predictions
                (pred_id, run_id, created_at, horizon, anchor, spot_at_pred,
                 p_up, p_down, p25, p50, p75, dominant_factor, narrative,
                 invalidation, regime_tag, confidence, cards_json)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(pred_id) DO NOTHING""",
             (pid, "RUN-2026-11-30-001", "2026-11-30T09:00:00-05:00", h,
              "现货近似(手工演练;正式版以COMEX主力收盘为锚)", 3653.6,
              up, down, p25, p50, p75, dom, nar, inv, reg, conf,

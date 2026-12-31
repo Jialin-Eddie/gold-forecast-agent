@@ -85,7 +85,6 @@ def synthesize(cards: list[ViewpointCard], horizon: str, run_id: str,
         w_dn = sum(weights[c.agent] for c in active if c.direction == Direction.DOWN)
         p_raw = 0.505 if w_up >= w_dn else 0.495
 
-
     return MergedPrediction(
         run_id=run_id, horizon=_CANON[horizon],
         p_up=round(p_raw, 4),
