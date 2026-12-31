@@ -46,6 +46,12 @@ def synthesize(cards: list[ViewpointCard], horizon: str, run_id: str,
     分歧度定义（v0）：有效权重中出现两个方向的卡片即视为分裂。
     收缩公式：p = 0.5 + (p_raw − 0.5) × shrink_factor。
     """
+    if horizon not in _CANON:
+        raise ValueError("unsupported horizon")
+    if any(c.horizon.value != _CANON[horizon] for c in cards):
+        raise ValueError("mismatched card horizon")
+    if len({c.agent for c in cards}) != len(cards):
+        raise ValueError("duplicate researcher")
     base_weights = getattr(cfg.router_weights, _W_ATTR[horizon])
     active = [c for c in cards if c.direction not in ABSTAIN and c.probability is not None]
     if not active:
@@ -54,6 +60,8 @@ def synthesize(cards: list[ViewpointCard], horizon: str, run_id: str,
     weights: dict[str, float] = {}
     for c in active:
         weights[c.agent] = _effective_weight(c, base_weights.get(c.agent, 0.0), cfg, current_regime)
+    weights = {k: w for k, w in weights.items() if w > 0}
+    active = [c for c in active if c.agent in weights]
     total = sum(weights.values())
     if total <= 0:
         raise ValueError("all weights discounted to zero")
@@ -76,12 +84,11 @@ def synthesize(cards: list[ViewpointCard], horizon: str, run_id: str,
         w_up = sum(weights[c.agent] for c in active if c.direction == Direction.UP)
         w_dn = sum(weights[c.agent] for c in active if c.direction == Direction.DOWN)
         p_raw = 0.505 if w_up >= w_dn else 0.495
-    winner_up = p_raw >= 0.5
 
     return MergedPrediction(
         run_id=run_id, horizon=_CANON[horizon],
-        p_up=round(p_raw, 4) if winner_up else round(1.0 - p_raw, 4),
-        p_down=round(1.0 - p_raw, 4) if winner_up else round(p_raw, 4),
+        p_up=round(p_raw, 4),
+        p_down=round(1.0 - p_raw, 4),
         p25=p25, p50=p50, p75=p75,
         dominant_factor=dominant_factor, narrative=narrative,
         invalidation=invalidation, regime_tag=current_regime,

@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+from contextlib import closing
 import json
 import sqlite3
 
@@ -43,22 +44,22 @@ def init_db(db_path: str) -> None:
 
 
 def insert_prediction(db_path: str, pred: dict) -> None:
-    """预测落库即冻结：INSERT OR REPLACE 仅允许在 outcome 回填前的同一 run 内使用。"""
+    """预测落库即冻结：重复 ID 抛出 sqlite3.IntegrityError，修订使用新 ID。"""
     cols = ["pred_id", "run_id", "created_at", "horizon", "anchor", "spot_at_pred",
             "p_up", "p_down", "p25", "p50", "p75", "dominant_factor", "narrative",
             "invalidation", "regime_tag", "confidence", "cards_json"]
-    conn = sqlite3.connect(db_path)
-    conn.execute(
-        f"INSERT OR REPLACE INTO predictions ({','.join(cols)}) "
-        f"VALUES ({','.join('?' * len(cols))})",
-        tuple(pred.get(c) for c in cols))
-    conn.commit()
-    conn.close()
+    if not pred.get("pred_id"):
+        raise ValueError("pred_id required")
+    with closing(sqlite3.connect(db_path)) as conn, conn:
+        conn.execute(
+            f"INSERT INTO predictions ({','.join(cols)}) "
+            f"VALUES ({','.join('?' * len(cols))})",
+            tuple(pred.get(c) for c in cols))
 
 
 def insert_snapshot(db_path: str, snapshot_id: str, asof: str, state: dict) -> None:
-    conn = sqlite3.connect(db_path)
-    conn.execute("INSERT OR REPLACE INTO factor_snapshots VALUES (?,?,?)",
-                 (snapshot_id, asof, json.dumps(state, ensure_ascii=False)))
-    conn.commit()
-    conn.close()
+    if not snapshot_id:
+        raise ValueError("snapshot_id required")
+    with closing(sqlite3.connect(db_path)) as conn, conn:
+        conn.execute("INSERT INTO factor_snapshots VALUES (?,?,?)",
+                     (snapshot_id, asof, json.dumps(state, ensure_ascii=False)))
